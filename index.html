@@ -184,7 +184,7 @@ input::placeholder{color:var(--mut);opacity:.5}
 var DEF={h:{tebal:0,vitras:0,vpeng:2.8,relx:20,almax:5,hook:0,tassel:0,pasang:0,kainw:280,top:6,hemb:15,hemmin:2,kampuh:2,sambmax:4,vtop:8,vhemp:0,vhemb:15,vhemmin:4,kkel:25,pgel:0,pgtam:50,plhem:5,rgos:1.3,rkel:5,round:10},
 models:[{n:"Smokring Sedang",o:0,p:4.0,l:35},{n:"Smokring Biasa",o:0,p:2.5,l:26},{n:"Kupu-kupu / Lipit",o:0,p:3.0,l:0},{n:"Jadi",o:0,p:2.0,l:23.5}],
 rels:[{n:"Kristal",p:0,u:"m",a:20},{n:"Rel Jumbo 1",p:0,u:"m",a:20},{n:"Rel Jumbo2",p:0,u:"m",a:20},{n:"Sharppoint",p:0,u:"m",a:20},{n:"Garis tozan",p:0,u:"m",a:20},{n:"Serat kayu kecil",p:0,u:"m",a:20},{n:"Alma",p:0,u:"m",a:5},{n:"Anti slip",p:0,u:"m",a:5},{n:"Stik",p:0,u:"s",a:0},{n:"Kawat per",p:0,u:"s",a:0}]};
-var LBL={vpeng:"Pengali vitras (x)",hook:"Hook /set (Rp)",tassel:"Tassel /set (Rp)",pasang:"Ongkos pasang /jendela (Rp)",top:"Keliman atas (cm)",hemb:"Keliman bawah standar (cm)",hemmin:"Keliman bawah minimum (cm)",kampuh:"Kampuh sambungan (cm)",sambmax:"Maks. sambungan per gorden",vtop:"Vitras: keliman atas (cm)",vhemp:"Vitras portrait: tambah bawah (cm)",vhemb:"Vitras lanskap: keliman bawah (cm)",vhemmin:"Vitras lanskap: keliman bawah minimum (cm)",pgel:"Poni spanyol: ongkos per gelombang (Rp)",pgtam:"Poni gosok: tambahan tinggi (cm)",plhem:"Poni lipit: keliman bawah (cm)",rgos:"Renda poni gosok: pengali lebar poni (x)",kkel:"Kupu-kupu: tambah keliman tinggi (cm)",rkel:"Renda: tambahan keliman (cm)",round:"Pembulatan kain (cm)"};
+var LBL={vpeng:"Pengali vitras (x)",hook:"Hook /set (Rp)",tassel:"Tassel /set (Rp)",pasang:"Ongkos pasang /jendela (Rp)",top:"Keliman atas (cm)",hemb:"Keliman bawah standar (cm)",hemmin:"Keliman bawah minimum (cm)",kampuh:"Kampuh sambungan (cm)",sambmax:"Maks. sambungan per gorden",vtop:"Vitras: keliman atas (cm)",vhemp:"Vitras portrait: tambah bawah (cm)",vhemb:"Vitras lanskap: keliman bawah (cm)",vhemmin:"Vitras lanskap: keliman bawah minimum (cm)",pgel:"Ongkos poni spanyol per gelombang & per lidah (Rp)",pgtam:"Poni gosok: tambahan tinggi (cm)",plhem:"Poni lipit: keliman bawah (cm)",rgos:"Renda poni gosok: pengali lebar poni (x)",kkel:"Kupu-kupu: tambah keliman tinggi (cm)",rkel:"Renda: tambahan keliman (cm)",round:"Pembulatan kain (cm)"};
 var S={h:JSON.parse(JSON.stringify(DEF.h)),models:JSON.parse(JSON.stringify(DEF.models)),rels:JSON.parse(JSON.stringify(DEF.rels)),dp:{t:DEF.h.tebal||0,v:DEF.h.vitras||0,b:DEF.h.kainw||0,bv:DEF.h.kainw||0,rp:0,ta:0},items:[]};
 try{var sv=localStorage.getItem("nani-gorden-v3");if(sv){var o=JSON.parse(sv);if(o&&o.h&&o.models&&o.rels){S=o}}}catch(e){}
 (function(){var hr=S.h.relx||20,ha=S.h.almax||5;S.rels.forEach(function(r){if(!r.u){r.u=/stik|kawat/i.test(r.n)?"s":"m";r.a=r.u==="m"?hr:0}});if(S.almas){var off=S.rels.length;S.almas.forEach(function(r){var q=/stik|kawat/i.test(r.n);S.rels.push({n:r.n,p:r.p,u:q?"s":"m",a:q?0:ha})});(S.items||[]).forEach(function(it){it.rai=(+it.rai||0)+off});delete S.almas}})();
@@ -234,7 +234,7 @@ b+=nu("pt","Tinggi poni (cm)")+msel("po","Orientasi poni",[["","Ikut gorden teba
 if(j==="g")b+=msel("pc","Bila lanskap dan bidang kurang",[["a","Tambah ujung kiri-kanan sama rata"],["b","Tambah satu potong penuh"]],null,1)}
 b+='<div style="grid-column:1/3">'+ck("pr","Pakai renda poni",1)+'</div>';
 if(it.pr){if(j==="s")b+=nu("prg","Renda per gelombang (m)")+nu("prl","Renda per lidah (m)");b+=nuR("prp","Harga renda /m (Rp)")}
-b+=nu("po1","Ongkos poni (Rp, manual)")+nu("pe","Tambahan manual (Rp)");return b}
+b+=(j==="s"?nu("po1","Ongkos poni per gelombang/lidah (Rp)",String(num(S.h.pgel)||"")):nu("po1","Ongkos poni (Rp)"))+nu("pe","Tambahan manual (Rp)");return b}
 h+='<div class="card"><div class="hd ih"><span class="no">'+(i+1)+'</span><input class="inm" value="'+it.n.replace(/"/g,"&quot;")+'" oninput="'+P+'n=this.value;calc()"><button class="g" onclick="delItem('+i+')">Hapus</button></div><div class="grid">'+
 msel("mod","Model gorden",[["s","Standar"],["k","Kiri Kanan"]],"setMod("+i+",this.value)",1)+
 nuP("ht","Harga kain tebal /m (Rp)")+nuP("hv","Harga kain vitras /m (Rp)")+nuP("bd","Bidang kain tebal (cm)")+nuP("bdv","Bidang kain vitras (cm)")+
@@ -316,20 +316,20 @@ var grp={},sav=0,savT=0,savV=0,units=[];
 function addG(kind,bd,price,P,cnt,item,type,nm){if(!P||!(cnt>0))return;
 if(P.legacy){units.push({item:item,type:type,cm:P.own*cnt,kind:kind});return}
 var key=kind+"|"+bd+"|"+price,g=grp[key]=grp[key]||{kind:kind,bd:bd,price:price,mains:[],strips:[],raw:0,units:[]};
-for(var c=0;c<cnt;c++){g.mains.push({L:P.main.L,rem:P.main.rem,name:nm+(cnt>1?" keping "+(c+1):"")});P.strips.forEach(function(s){g.strips.push(s)})}
+for(var c=0;c<cnt;c++){g.mains.push({L:P.main.L,rem:P.main.rem,name:nm+(cnt>1?" keping "+(c+1):""),u:item,ty:type});P.strips.forEach(function(s){g.strips.push({h:s.h,l:s.l,u:item,ty:type})})}
 g.raw+=P.raw*cnt;g.units.push({item:item,type:type,raw:P.raw*cnt})}
-function addK(P,item,it,ty){if(!P)return;if(P.legacy){units.push({item:item,type:ty,cm:P.raw,kind:ty});return}var bd=ty==="t"?num(it.bd):num(it.bdv),price=ty==="t"?num(it.ht):num(it.hv),key=ty+"|"+bd+"|"+price,g=grp[key]=grp[key]||{kind:ty,bd:bd,price:price,mains:[],strips:[],raw:0,units:[]};P.rows.forEach(function(r){g.mains.push({L:r.L,rem:r.rem,name:"Kupu-kupu "+(ty==="t"?"gorden ":"vitras ")+it.n+" ("+r.lb+")"})});g.raw+=P.raw;g.units.push({item:item,type:ty,raw:P.raw})}
+function addK(P,item,it,ty){if(!P)return;if(P.legacy){units.push({item:item,type:ty,cm:P.raw,kind:ty});return}var bd=ty==="t"?num(it.bd):num(it.bdv),price=ty==="t"?num(it.ht):num(it.hv),key=ty+"|"+bd+"|"+price,g=grp[key]=grp[key]||{kind:ty,bd:bd,price:price,mains:[],strips:[],raw:0,units:[]};P.rows.forEach(function(r){g.mains.push({L:r.L,rem:r.rem,name:"Kupu-kupu "+(ty==="t"?"gorden ":"vitras ")+it.n+" ("+r.lb+")",u:item,ty:ty})});g.raw+=P.raw;g.units.push({item:item,type:ty,raw:P.raw})}
 plans.forEach(function(p,i){var it=S.items[i];addG("t",num(it.bd),num(it.ht),p.P,p.kp,i,"t",it.n);addG("t",num(it.bd),num(it.ht),p.PN,1,i,"p","Poni "+it.n);addG("v",num(it.bdv),num(it.hv),p.PV,p.vc,i,"v",it.n);addK(p.PK,i,it,"v");addK(p.PKT,i,it,"t")});
 var alloc=S.items.map(function(){return {t:0,p:0,v:0}}),gl=[],mat={rg:0,rp:0,rel:{},alma:{},set:{},hook:0,tas:0,ta:0,gel:0,lidah:0};
 units.forEach(function(u){alloc[u.item][u.type]+=u.cm;if(u.kind==="t")tb+=u.cm/100;else vt+=u.cm/100});
 for(var gk in grp){var g=grp[gk],cuts=packC(g.mains,g.strips,g.bd),T=up(cuts.reduce(function(a,c){return a+c.L},0));g.cuts=cuts;g.T=T;gl.push(g);
 if(g.kind==="t")tb+=T/100;else vt+=T/100;
-g.units.forEach(function(u){alloc[u.item][u.type]+=g.raw>0?T*u.raw/g.raw:0})}
+(function(){var own={},tot=0,ad=function(a,b,v){var k=a+"|"+b;own[k]=(own[k]||0)+v;tot+=v};cuts.forEach(function(c,ci){if(ci<g.mains.length){var m=g.mains[ci];ad(m.u,m.ty,c.L)}else if(c.s.length){c.s.forEach(function(s2){ad(s2.u,s2.ty,c.L/c.s.length)})}});for(var ok in own){var pr=ok.split("|");alloc[+pr[0]][pr[1]]+=tot>0?T*own[ok]/tot:0}})()}
 function kl(K,it,H,pm,lab){var L=[];if(!(num(it.kkw)>0&&num(it.kkt)>0)){L.push("Isi lebar dan tinggi kupu-kupu.");return L}if(!K)return L;L.push("Tinggi potong "+K.tH+" cm ("+num(it.kkt)+" + keliman "+num(H.kkel)+") · lebar kain "+Math.round(K.g)+" cm per buah (×"+pm+")");if(K.legacy)L.push("Isi bidang kain "+lab+" agar muat/tidaknya dihitung.");else if(K.m>1)L.push("Per buah butuh "+K.a+" cm, bidang "+K.bd+" cm kurang → tambah kain "+K.m+" lembar disambung "+(K.port?"ke atas":"ke samping")+" (kampuh "+num(H.kampuh)+" cm)");else L.push("Kain "+(K.port?"portrait":"lanskap")+": bidang "+K.bd+" cm muat "+K.per+" buah per potong"+(K.per<2?" (tidak muat 2, tiap buah potong sendiri)":""));return L}
 function fd(P,or,lead){var L=[];if(lead)L.push(lead);
 if(P.legacy){L.push("Isi bidang kain agar sambungan dihitung otomatis.");return L}
 L.push("Tinggi potong "+P.Hc+" cm"+((P.top||P.hem)?" ("+P.top+" atas + "+P.hem+" bawah)":"")+" · bidang "+P.bd+" "+(or==="l"?"lanskap":"portrait"));
-L.push("Kain utama "+mm(P.main.L/100)+(P.strips.length?" · sambungan "+P.samb+" potong "+P.strips[0].h+"×"+P.strips[0].l+" cm, kampuh "+num(H.kampuh)+" cm ("+(P.rot?"lanskap":"portrait")+")":" · tanpa sambungan"));
+L.push("Kain utama "+mm(P.main.L/100)+(P.strips.length?" · sambungan "+P.samb+" potong "+P.strips[0].h+"×"+P.strips[0].l+" cm, kampuh "+num(H.kampuh)+" cm ("+(P.rot?"lanskap":"portrait")+")"+(P.rot?"; tiap potong memakai irisan kain "+P.strips[0].l+" cm dari bidang "+P.bd+" cm":""):" · tanpa sambungan"));
 return L}
 S.items.forEach(function(it,i){var p=plans[i],KK=p.KK,M=p.M,w=p.w,t=p.t,lipM=p.lipM,P=p.P,PV=p.PV,PN=p.PN,pnx=p.pnx,pj=p.pj,kp=p.kp,vc=p.vc,ht=num(it.ht),hv=num(it.hv),pv=p.pv,ph=num(it.pt);
 function rl(ix){var r=S.rels[ix];if(!r||r.u==="s")r=S.rels.filter(function(x){return x.u!=="s"})[0];return r}var rbR=it.rb?rl(it.rbi):null,raR=it.ra?rl(it.rai):null;
@@ -338,8 +338,8 @@ var tM=alloc[i].t/100,jM=tM,vM=alloc[i].v/100,ongV=(p.kup&&p.PK)?(p.kupT?M:(Mk||
 var rgC=(it.rg&&it.pk&&!p.kupT)?kp*(t+num(H.rkel))/100*num(it.rgp):0;
 var pnKain=alloc[i].p/100,rendaM=0;
 if(it.pn&&it.pr){if(pj==="g"&&pnx.wd>0)rendaM=(num(H.rgos)*pnx.wd+num(H.rkel))/100;else if(pj==="l"&&pnx.wd>0)rendaM=(pnx.wd+num(H.rkel))/100;else if(pj==="s")rendaM=num(it.prg)*num(it.sg)+num(it.prl)*num(it.sl)}
-var rendaC=rendaM*num(it.prp),gelC=(it.pn&&pj==="s")?num(it.sg)*num(H.pgel):0;
-var poniC=it.pn?pnKain*ht+rendaC+gelC+num(it.po1)+num(it.pe):0;
+var rendaC=rendaM*num(it.prp),poR=String(it.po1).trim()!==""?num(it.po1):num(H.pgel),gelC=(it.pn&&pj==="s")?(num(it.sg)+num(it.sl))*poR:0;
+var poniC=it.pn?pnKain*ht+rendaC+gelC+(pj==="s"?0:num(it.po1))+num(it.pe):0;
 var ksC=0,ksR=[];if(p.kup&&it.kx){var fs=S.rels.filter(function(x){return x.u==="s"})[0];(it.ks||[]).forEach(function(r){var R=S.rels[r.i];if(!R||R.u!=="s")R=fs;if(!R)return;var q=(r.q===""||r.q==null)?vc:num(r.q);ksC+=R.p*q;ksR.push({R:R,q:q})})}
 var c={ks:ksC,tebal:tM*ht+M.o*jM,rg:rgC,vitras:vM*hv+ongV,rb:rbR?rbR.p*rbM*rbq:0,ra:raR?raR.p*raM*raq:0,hook:it.hk?num(it.hkq)*pr(it.hkp,H.hook):0,tas:it.ts?num(it.tsq)*pr(it.tsp,H.tassel):0,ta:it.ta?num(it.taq)*num(it.tap):0,poni:poniC,pas:it.pas?H.pasang:0};
 var st=0;for(var k in c)st+=c[k];tot+=st;
@@ -387,7 +387,7 @@ else if(pj==="g"&&!(pnx.wd>0))Q.push("Isi "+(KK?"lebar poni.":"lebar gorden."));
 else{Q.push("Lebar poni "+Math.round(pnx.wd)+" cm · tinggi potong "+(pj==="g"?ph+num(H.pgtam):ph+num(H.top)+num(H.plhem))+" cm")}
 if(PN){var eo2=(it.po==="p"||it.po==="l")?it.po:it.or;if(pj!=="s")fd(PN,eo2).forEach(function(x){Q.push(x)});Q.push("Kain poni "+mm(pnKain)+" × "+rp(ht)+" = "+rp(pnKain*ht));PN.notes.forEach(function(n){Q.push("⚠ "+n)})}
 if(it.pr&&rendaM>0)Q.push("Renda "+mm(rendaM)+" × "+rp(num(it.prp))+" = "+rp(rendaC));
-if(gelC)Q.push("Ongkos gelombang "+num(it.sg)+" × "+rp(num(H.pgel))+" = "+rp(gelC));
+if(gelC)Q.push("Ongkos poni "+(num(it.sg)+num(it.sl))+" ("+num(it.sg)+" gelombang + "+num(it.sl)+" lidah) × "+rp(poR)+" = "+rp(gelC));if(it.pn&&pj!=="s"&&num(it.po1))Q.push("Ongkos poni = "+rp(num(it.po1)));if(it.pn&&num(it.pe))Q.push("Tambahan manual = "+rp(num(it.pe)));
 Q.push("Total poni = "+rp(c.poni))}
 inf("pn",Q.join("\n"));
 if(rbR)inf("rb",mm(rbM)+" × "+rbq+" buah × "+rp(rbR.p)+" = "+rp(c.rb));
