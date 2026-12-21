@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kalkulator Gorden</title>
+<meta name="apple-mobile-web-app-title" content="Kalkulator Gorden">
+<meta name="application-name" content="Kalkulator Gorden">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6a3322">
 <link rel="icon" href="icon-192.png">
@@ -261,7 +263,7 @@ function addItem(){S.items.push(newItem(S.items.length+1));renderItems();calc()}
 function delItem(i){S.items.splice(i,1);renderItems();calc()}
 function up(m){var r=S.h.round||10;return Math.ceil(m/r-1e-9)*r}
 var last=null;
-function packC(mains,strips,bd){var cuts=mains.map(function(m){return {L:m.L,rem:m.rem,name:m.name,s:[]}});
+function packC(mains,strips,bd){var cuts=[];mains.forEach(function(m){var c=null;if(m.sh){for(var i=0;i<cuts.length;i++){var q=cuts[i];if(q.o&&q.o[0].sh&&q.rem>=m.a&&q.L>=m.L){c=q;break}}}if(c){c.rem-=m.a;c.o.push(m);c.name+=" + "+m.name}else cuts.push({L:m.L,rem:m.rem,name:m.name,s:[],o:[m]})});
 strips.slice().sort(function(a,b){return b.l-a.l||b.h-a.h}).forEach(function(s){var ok=false;for(var i=0;i<cuts.length;i++){var c=cuts[i];if(c.rem>=s.h&&c.L>=s.l){c.rem-=s.h;c.s.push(s);ok=true;break}}if(!ok)cuts.push({L:s.l,rem:bd-s.h,s:[s]})});return cuts}
 function packG(mains,strips,bd){var t=0;packC(mains,strips,bd).forEach(function(c){t+=c.L});return t}
 function planTebal(it,wn,t,H){
@@ -319,7 +321,7 @@ var grp={},sav=0,savT=0,savV=0,units=[];
 function addG(kind,bd,price,P,cnt,item,type,nm){if(!P||!(cnt>0))return;
 if(P.legacy){units.push({item:item,type:type,cm:P.own*cnt,kind:kind});return}
 var key=kind+"|"+bd+"|"+price,g=grp[key]=grp[key]||{kind:kind,bd:bd,price:price,mains:[],strips:[],raw:0,units:[]};
-for(var c=0;c<cnt;c++){g.mains.push({L:P.main.L,rem:P.main.rem,name:nm+(cnt>1?" keping "+(c+1):""),u:item,ty:type});P.strips.forEach(function(s){g.strips.push({h:s.h,l:s.l,u:item,ty:type})})}
+for(var c=0;c<cnt;c++){g.mains.push({L:P.main.L,rem:P.main.rem,a:P.A,sh:!!(type!=="p"&&P.bv&&P.A>0&&P.A<P.bd&&!P.strips.length),name:nm+(cnt>1?" keping "+(c+1):""),u:item,ty:type});P.strips.forEach(function(s){g.strips.push({h:s.h,l:s.l,u:item,ty:type})})}
 g.raw+=P.raw*cnt;g.units.push({item:item,type:type,raw:P.raw*cnt})}
 function addK(P,item,it,ty){if(!P)return;if(P.legacy){units.push({item:item,type:ty,cm:P.raw,kind:ty});return}var bd=ty==="t"?num(it.bd):num(it.bdv),price=ty==="t"?num(it.ht):num(it.hv),key=ty+"|"+bd+"|"+price,g=grp[key]=grp[key]||{kind:ty,bd:bd,price:price,mains:[],strips:[],raw:0,units:[]};P.rows.forEach(function(r){g.mains.push({L:r.L,rem:r.rem,name:"Kupu-kupu "+(ty==="t"?"gorden ":"vitras ")+it.n+" ("+r.lb+")",u:item,ty:ty})});g.raw+=P.raw;g.units.push({item:item,type:ty,raw:P.raw})}
 plans.forEach(function(p,i){var it=S.items[i];addG("t",num(it.bd),num(it.ht),p.P,p.kp,i,"t",it.n);addG("t",num(it.bd),num(it.ht),p.PN,1,i,"p","Poni "+it.n);addG("v",num(it.bdv),num(it.hv),p.PV,p.vc,i,"v",it.n);addK(p.PK,i,it,"v");addK(p.PKT,i,it,"t")});
@@ -327,7 +329,7 @@ var alloc=S.items.map(function(){return {t:0,p:0,v:0}}),gl=[],mat={rg:0,rp:0,rel
 units.forEach(function(u){alloc[u.item][u.type]+=u.cm;if(u.kind==="t")tb+=u.cm/100;else vt+=u.cm/100});
 for(var gk in grp){var g=grp[gk],cuts=packC(g.mains,g.strips,g.bd),T=up(cuts.reduce(function(a,c){return a+c.L},0));g.cuts=cuts;g.T=T;gl.push(g);
 if(g.kind==="t")tb+=T/100;else vt+=T/100;
-(function(){var own={},tot=0,ad=function(a,b,v){var k=a+"|"+b;own[k]=(own[k]||0)+v;tot+=v};cuts.forEach(function(c,ci){if(ci<g.mains.length){var m=g.mains[ci];ad(m.u,m.ty,c.L)}else if(c.s.length){c.s.forEach(function(s2){ad(s2.u,s2.ty,c.L/c.s.length)})}});for(var ok in own){var pr=ok.split("|");alloc[+pr[0]][pr[1]]+=tot>0?T*own[ok]/tot:0}})()}
+(function(){var own={},tot=0,ad=function(a,b,v){var k=a+"|"+b;own[k]=(own[k]||0)+v;tot+=v};cuts.forEach(function(c){if(c.o&&c.o.length){ad(c.o[0].u,c.o[0].ty,c.L)}else if(c.s.length){c.s.forEach(function(s2){ad(s2.u,s2.ty,c.L/c.s.length)})}});for(var ok in own){var pr=ok.split("|");alloc[+pr[0]][pr[1]]+=tot>0?T*own[ok]/tot:0}})()}
 function kl(K,it,H,pm,lab){var L=[];if(!(num(it.kkw)>0&&num(it.kkt)>0)){L.push("Isi lebar dan tinggi kupu-kupu.");return L}if(!K)return L;L.push("Tinggi potong "+K.tH+" cm ("+num(it.kkt)+" + keliman "+num(H.kkel)+") · lebar kain "+Math.round(K.g)+" cm per buah (×"+pm+")");if(K.legacy)L.push("Isi bidang kain "+lab+" agar muat/tidaknya dihitung.");else if(K.m>1)L.push("Per buah butuh "+K.a+" cm, bidang "+K.bd+" cm kurang → tambah kain "+K.m+" lembar disambung "+(K.port?"ke atas":"ke samping")+" (kampuh "+num(H.kampuh)+" cm)");else L.push("Kain "+(K.port?"portrait":"lanskap")+": bidang "+K.bd+" cm muat "+K.per+" buah per potong"+(K.per<2?" (tidak muat 2, tiap buah potong sendiri)":""));return L}
 function fd(P,or,lead){var L=[];if(lead)L.push(lead);
 if(P.legacy){L.push("Isi bidang kain agar sambungan dihitung otomatis.");return L}
@@ -337,7 +339,7 @@ return L}
 S.items.forEach(function(it,i){var p=plans[i],KK=p.KK,M=p.M,w=p.w,t=p.t,lipM=p.lipM,P=p.P,PV=p.PV,PN=p.PN,pnx=p.pnx,pj=p.pj,kp=p.kp,vc=p.vc,ht=num(it.ht),hv=num(it.hv),pv=p.pv,ph=num(it.pt);
 function rl(ix){var r=S.rels[ix];if(!r||r.u==="s")r=S.rels.filter(function(x){return x.u!=="s"})[0];return r}var rbR=it.rb?rl(it.rbi):null,raR=it.ra?rl(it.rai):null;
 var relB=KK?num(it.wp):w,rbM=(relB+(rbR?num(rbR.a):0))/100,raM=(relB+(raR?num(raR.a):0))/100,rbq=num(it.rbq),raq=num(it.raq);
-var tM=alloc[i].t/100,jM=tM,vM=alloc[i].v/100,ongV=(p.kup&&p.PK)?(p.kupT?M:(Mk||{o:0})).o*vM:0;
+var tM=alloc[i].t/100,jM=(p.P&&!p.P.legacy&&p.P.raw&&!p.kupT)?p.P.raw*p.kp/100:((p.kupT&&p.PKT)?p.PKT.N*p.PKT.g/100:tM),vM=alloc[i].v/100,ongV=(p.kup&&p.PK)?(p.kupT?M:(Mk||{o:0})).o*(p.PK.N*p.PK.g/100):0;
 var rgC=(it.rg&&it.pk&&!p.kupT)?kp*(t+num(H.rkel))/100*num(it.rgp):0;
 var pnKain=alloc[i].p/100,rendaM=0;
 if(it.pn&&it.pr){if(pj==="g"&&pnx.wd>0)rendaM=(num(H.rgos)*pnx.wd+num(H.rkel))/100;else if(pj==="l"&&pnx.wd>0)rendaM=(pnx.wd+num(H.rkel))/100;else if(pj==="s")rendaM=num(it.prg)*num(it.sg)+num(it.prl)*num(it.sl)}
@@ -371,7 +373,7 @@ function inf(f,x){var e=document.getElementById("i"+i+f);if(e)e.textContent=x}
 var L=[];
 if(lipM)L.push(num(it.lp)?num(it.lp)+" lipit × "+M.l+" cm = "+(num(it.lp)*M.l)+" cm per keping"+(kp>1?" × "+kp+" keping":""):"Isi jumlah lipit dulu.");
 else if(p.wnT>0&&!p.kupT)L.push("Lebar kain "+Math.round(p.wnT)+" cm"+(kp>1?" ("+kp+" keping)":""));
-if(P){fd(P,it.or).forEach(function(x){L.push(x)});L.push(mm(tM)+(kp>1?" ("+kp+" keping)":"")+" × "+rp(ht)+" + jahit "+rp(M.o)+" × "+mm(jM)+" = "+rp(c.tebal));P.notes.forEach(function(n){L.push("⚠ "+n)})}
+if(P){fd(P,it.or).forEach(function(x){L.push(x)});if(jM-tM>0.005)L.push("Sebagian potongan memakai sisa kain (kain dibeli "+mm(tM)+", ongkos jahit tetap dihitung penuh "+mm(jM)+")");L.push(mm(tM)+(kp>1?" ("+kp+" keping)":"")+" × "+rp(ht)+" + jahit "+rp(M.o)+" × "+mm(jM)+" = "+rp(c.tebal));P.notes.forEach(function(n){L.push("⚠ "+n)})}
 if(it.rg&&it.pk&&!p.kupT)L.push("Renda: "+kp+" × "+(t+num(H.rkel))+" cm × "+rp(num(it.rgp))+"/m = "+rp(c.rg));
 if(p.kupT){kl(p.PKT,it,H,p.pmv,"tebal").forEach(function(x){L.push(x)});if(p.PKT)L.push(mm(tM)+" × "+rp(ht)+" + jahit "+rp(M.o)+" × "+mm(jM)+" = "+rp(c.tebal))}
 inf("pk",L.join("\n"));
@@ -380,7 +382,7 @@ if(p.kup&&!p.kupT&&!Mk)V.push("⚠ Tambahkan model jahitan bernama Kupu-kupu di 
 if(p.kup){kl(p.PK,it,H,p.pmv,"vitras").forEach(function(x){V.push(x)})}else if(p.wvp>0)V.push("Lebar kain "+Math.round(p.wvp)+" cm per lembar (×"+p.pmv+")"+(vc>1?" × "+vc+" lembar":""));
 if(it.pv&&KK&&!p.kup)V.push("Jumlah vitrase otomatis 2.");
 if(PV){fd(PV,it.orv).forEach(function(x){V.push(x)});V.push(mm(vM)+" × "+rp(hv)+(ongV?" + jahit "+rp(Mk.o)+" × "+mm(up(p.wvp*vc)/100):"")+" = "+rp(c.vitras));PV.notes.forEach(function(n){V.push("⚠ "+n)})}
-if(p.kup&&p.PK)V.push(mm(vM)+" × "+rp(hv)+" + jahit "+rp(p.kupT?M.o:(Mk?Mk.o:0))+" × "+mm(vM)+" = "+rp(c.vitras));
+if(p.kup&&p.PK)V.push(mm(vM)+" × "+rp(hv)+" + jahit "+rp(p.kupT?M.o:(Mk?Mk.o:0))+" × "+mm(p.PK.N*p.PK.g/100)+" = "+rp(c.vitras));
 inf("pv",V.join("\n"));
 var Q=[];
 if(it.pn){if(pj==="s"){Q.push("Total kain "+Math.round(pnx.tot)+" cm = "+num(it.sg)+" gelombang × "+num(it.skg)+" + "+num(it.sl)+" lidah × "+num(it.skl))}
@@ -483,7 +485,7 @@ function fam(fo){return fo[3]||fo[0]}
 function fcur(){return FONTS.filter(function(x){return x[0]===UI.font})[0]||FONTS[0]}
 try{var u0=JSON.parse(localStorage.getItem("nani-gorden-ui")||"null");if(u0)for(var k0 in u0)UI[k0]=u0[k0]}catch(e){}
 function saveUI(){try{localStorage.setItem("nani-gorden-ui",JSON.stringify(UI))}catch(e){document.getElementById("umsg").textContent="Penyimpanan penuh, foto latar tidak tersimpan permanen."}}
-function applyUI(){var b=document.body.style;document.getElementById("coName").textContent=UI.co||"Nama Toko";document.title=UI.co||"Penawaran Gorden";
+function applyUI(){var b=document.body.style;document.getElementById("coName").textContent=UI.co||"Nama Toko";document.title="Kalkulator Gorden";
 var fo=fcur(),cn=document.getElementById("coName");cn.style.fontFamily='"'+fam(fo)+'",'+fo[2];cn.style.fontWeight=fo[1];cn.style.fontStyle=fo[4]||"normal";var ao=AFONTS.filter(function(x){return x[0]===(UI.af||"Bawaan HP")})[0];b.fontFamily=ao&&ao[1]?ao[1]:"";cn.style.fontSize=(UI.fsz||48)+"px";
 var lgE=document.getElementById("coLogo");if(lgE){lgE.src=UI.logo||"";lgE.style.display=UI.logo?"block":"none"}var lp=document.getElementById("logoPv");if(lp){lp.src=UI.logo||"";lp.style.display=UI.logo?"inline-block":"none"}if(UI.logo){if(!LG||LG._s!==UI.logo){LG=new Image();LG._s=UI.logo;LG.src=UI.logo}}else LG=null;var ad=document.getElementById("coAddr");ad.textContent=UI.addr||"";ad.style.display=UI.addr?"block":"none";var fv=document.getElementById("fszv");if(fv)fv.textContent=UI.fsz||48;b.backgroundColor=UI.bgc||"";
 var tp=document.getElementById("top"),ts=tp.style;ts.backgroundColor=UI.hc||"";
